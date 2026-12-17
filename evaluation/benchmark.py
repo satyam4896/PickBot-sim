@@ -76,7 +76,7 @@ def run_benchmark(num_trials=20, clutter_levels=(1, 3, 5), save_path="outputs/be
     names = [m[0] for m in methods]
     colors = ['#888888', '#4A90E2', '#50E3C2', '#2ECC71']
 
-    # 1. Grasp Success / Validity Rate
+    # 1. Geometric Grasp Validity Rate
     success_rates = [float(np.mean(results[n]['valid'])) * 100.0 for n in names]
     axes[0].set_xticks(range(len(names)))
     bars1 = axes[0].bar(names, success_rates, color=colors, edgecolor='black', alpha=0.85)

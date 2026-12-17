@@ -234,8 +234,8 @@ Cyber Physical Systems/
 
 - Clone the repository:
   ```bash
-  git clone <repository-url>
-  cd "Cyber Physical Systems"
+  git clone https://github.com/satyam4896/PickBot-sim.git
+  cd PickBot-sim
   ```
 
 - Create and activate a virtual environment:
@@ -251,11 +251,11 @@ Cyber Physical Systems/
 
 - Verify GPU availability:
   ```bash
-  python3 -c "import torch; print(f'CUDA: {torch.cuda.is_available()}, Device: {torch.cuda.get_device_name(0)}')"
+  python3 -c "import torch; print(f'CUDA: {torch.cuda.is_available()}, Device: {torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'}')"
   ```
 
 - Download pre-trained weights (if not included):
-  - Cornell GG-CNN weights should be placed at: `checkpoints/ggcnn_weights_cornell/ggcnn_epoch_23_cornell_statedict.pt`
+  - Use only a trusted, appropriately licensed Cornell-trained GG-CNN checkpoint. Record its source and version; training from scratch is not implied. Place weights at: `checkpoints/ggcnn_weights_cornell/ggcnn_epoch_23_cornell_statedict.pt`
 
 ---
 
@@ -371,7 +371,7 @@ Cyber Physical Systems/
   ```bash
   python run_deliverable1.py --benchmark
   ```
-- Evaluates the CNN against 3 baselines over 20 randomized trials at clutter levels 1, 3, and 5
+- Evaluates the CNN against 3 baselines over 20 randomized trials per clutter level at clutter levels 1, 3, and 5
 - Outputs:
   - Console table with per-method statistics
   - Bar chart saved to `outputs/benchmark_results.png`
@@ -501,9 +501,11 @@ Cyber Physical Systems/
 
 ## Benchmark Results
 
+**Metric scope:** `evaluation/benchmark.py` counts a detection as geometrically valid when the top candidate is on an object or within 5 cm of a ground-truth XY grasp, and its quality is at least 0.30. This is not a physical lift/placement success rate, nor an evaluation using Cornell rectangle IoU and angle criteria. The table reports the historical detection benchmark only. The 17 ms table value measures the recorded detector timing in that benchmark; the separately mentioned 2.47 ms and ~25 ms figures lack a common recorded measurement protocol and should not be directly compared. Physical execution should be reported separately using the Deliverable 2 trials.
+
 - Evaluated over **20 randomized trials** across clutter levels (1, 3, and 5 objects):
 
-  | Method | Success Rate (%) | Mean Quality Q | Latency (ms) | Throughput (FPS) |
+  | Method | Geometric Validity (%) | Mean Quality Q | Latency (ms) | Throughput (FPS) |
   |--------|:---:|:---:|:---:|:---:|
   | Random Grasp | 8.3% | 0.299 | 0.85 | ~1170 |
   | Centroid Heuristic | 41.7% | 0.650 | 0.30 | ~3333 |
@@ -511,7 +513,7 @@ Cyber Physical Systems/
   | **GG-CNN (Ours)** | **100.0%** | **0.701** | **17.00** | **~58** |
 
 - **Key insights:**
-  - At **2.47 ms** on RTX 3050, the CNN operates well within the 10 ms real-time threshold for 100 Hz closed-loop robotic control
+  - Detector timing is not end-to-end control-loop timing; closed-loop frequency requires a separate timing study
   - Unlike heuristics that guess object centers, GG-CNN produces **dense, continuous probability heatmaps** over the entire scene
   - Pre-training on Cornell + Morrison-style depth normalization enables zero-shot generalization to simulated scenes
 
